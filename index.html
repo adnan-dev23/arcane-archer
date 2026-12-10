@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Arcane Archer — by Adnan</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #090d16;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .stat-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .pill {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      backdrop-filter: blur(8px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+    .pill span.val {
+      color: #38bdf8;
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
+    }
+    .pill.gold span.val { color: #fbbf24; }
+    .pill.combo span.val { color: #f472b6; }
+    .wind-pill {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #wind-arrow {
+      display: inline-block;
+      font-size: 16px;
+      color: #38bdf8;
+      transition: transform 0.3s ease;
+    }
+    .controls-right {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .icon-btn {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #f8fafc;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+
+    .quiver {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+    .arrow-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 6px 10px;
+      min-width: 82px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      position: relative;
+    }
+    .arrow-card.active {
+      border-color: var(--accent, #38bdf8);
+      background: rgba(30, 41, 59, 0.95);
+      transform: translateY(-4px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    }
+    .arrow-card.empty {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .arrow-key {
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+    .arrow-icon { font-size: 18px; }
+    .arrow-name { font-size: 11px; font-weight: 700; letter-spacing: 0.3px; }
+    .arrow-ammo { font-size: 11px; color: #cbd5e1; font-weight: 600; }
+
+    .dev-credit {
+      position: fixed;
+      bottom: max(6px, env(safe-area-inset-bottom));
+      right: max(12px, env(safe-area-inset-right));
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(148, 163, 184, 0.7);
+      letter-spacing: 0.4px;
+      pointer-events: none;
+    }
+
+    #overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.85);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 20px;
+    }
+    #overlay.hidden { display: none; }
+    .modal {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 20px;
+      padding: 28px 34px;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.65);
+    }
+    .modal h1 {
+      font-size: 32px;
+      background: linear-gradient(90deg, #38bdf8, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+    .modal .author-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      letter-spacing: 0.5px;
+    }
+    .modal p {
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+    }
+    .btn-primary:active { transform: scale(0.97); }
+    #split-hint {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(168, 85, 247, 0.9);
+      color: #fff;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+      animation: pulse 0.8s infinite alternate;
+    }
+    @keyframes pulse {
+      from { transform: translateX(-50%) scale(0.96); }
+      to { transform: translateX(-50%) scale(1.04); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud">
+    <div class="top-bar">
+      <div class="stat-group">
+        <div class="pill">Wave <span class="val" id="wave-val">1</span></div>
+        <div class="pill gold">Score <span class="val" id="score-val">0</span></div>
+        <div class="pill">Best <span class="val" id="best-val">0</span></div>
+        <div class="pill combo">Combo <span class="val" id="combo-val">x1</span></div>
+      </div>
+
+      <div class="wind-pill">
+        <span>Wind</span>
+        <span id="wind-arrow">➤</span>
+        <span id="wind-val">0 mph</span>
+      </div>
+
+      <div class="controls-right">
+        <button class="icon-btn" id="sound-btn">🔊 Sound</button>
+        <button class="icon-btn" id="restart-btn">↻ Restart</button>
+      </div>
+    </div>
+
+    <div id="split-hint">TAP SCREEN OR PRESS [SPACE] TO SPLIT VOLLEY!</div>
+
+    <div class="quiver" id="quiver"></div>
+    <div class="dev-credit">Created by Adnan</div>
+  </div>
+
+  <div id="overlay">
+    <div class="modal">
+      <h1 id="modal-title">ARCANE ARCHER</h1>
+      <div class="author-tag">Created by Adnan</div>
+      <p id="modal-desc">
+        Drag backward from the bow to aim &amp; set power, then release to fire.<br/>
+        Use <b>6 tactical arrow types</b> to shatter ice, burn wood, blast armor, and pierce lines!
+      </p>
+      <button class="btn-primary" id="start-btn">START GAME</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+
+    let W = canvas.width = window.innerWidth;
+    let H = canvas.height = window.innerHeight;
+    window.addEventListener('resize', () => {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      bow.y = H - 130;
+    });
+
+    // Audio Synthesizer
+    let soundEnabled = true;
+    let audioCtx = null;
+    function playTone(freq, type = 'sine', dur = 0.15, vol = 0.15, slide = 0) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), audioCtx.currentTime + dur);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function vibrate(ms) {
+      if (navigator.vibrate) navigator.vibrate(ms);
+    }
+
+    const ARROW_TYPES = [
+      { id: 'standard', name: 'Standard', icon: '🏹', color: '#38bdf8', infinite: true, desc: '+50% Bullseye bonus' },
+      { id: 'inferno',  name: 'Inferno',  icon: '🔥', color: '#f97316', count: 5, desc: 'Burns wood & DOT' },
+      { id: 'glacier',  name: 'Glacier',  icon: '❄️', color: '#22d3ee', count: 5, desc: 'Freezes (2.5x shatter)' },
+      { id: 'volley',   name: 'Volley',   icon: '🔱', color: '#a855f7', count: 4, desc: 'Splits into 5 arrows' },
+      { id: 'bombard',  name: 'Bombard',  icon: '💣', color: '#ef4444', count: 3, desc: 'Explosive area blast' },
+      { id: 'railbolt', name: 'Railbolt', icon: '⚡', color: '#facc15', count: 2, desc: 'Zero gravity & pierces' }
+    ];
+
+    let state = {
+      wave: 1,
+      score: 0,
+      best: Number(localStorage.getItem('arcane_archer_best') || 0),
+      combo: 1,
+      wind: 0,
+      selectedIdx: 0,
+      ammo: {},
+      playing: false,
+      arrows: [],
+      targets: [],
+      barriers: [],
+      particles: [],
+      popups: [],
+      shake: 0
+    };
+
+    const bow = {
+      x: 110,
+      y: H - 130,
+      dragging: false,
+      dragX: 0,
+      dragY: 0,
+      angle: -0.35,
+      power: 0
+    };
+
+    const GRAVITY = 520;
+
+    function resetAmmoForWave() {
+      ARROW_TYPES.forEach(t => {
+        if (!t.infinite) {
+          state.ammo[t.id] = (state.ammo[t.id] || 0) + t.count;
+        }
+      });
+      renderQuiver();
+    }
+
+    function initAmmo() {
+      ARROW_TYPES.forEach(t => {
+        if (!t.infinite) state.ammo[t.id] = t.count;
+      });
+    }
+
+    function renderQuiver() {
+      const q = document.getElementById('quiver');
+      q.innerHTML = '';
+      ARROW_TYPES.forEach((t, idx) => {
+        const count = t.infinite ? '∞' : (state.ammo[t.id] || 0);
+        const empty = !t.infinite && count <= 0;
+        const card = document.createElement('div');
+        card.className = `arrow-card ${state.selectedIdx === idx ? 'active' : ''} ${empty ? 'empty' : ''}`;
+        card.style.setProperty('--accent', t.color);
+        card.innerHTML = `
+          <span class="arrow-key">${idx + 1}</span>
+          <span class="arrow-icon">${t.icon}</span>
+          <span class="arrow-name" style="color:${t.color}">${t.name}</span>
+          <span class="arrow-ammo">${count}</span>
+        `;
+        card.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          if (!empty) {
+            state.selectedIdx = idx;
+            playTone(520, 'triangle', 0.08, 0.1);
+            renderQuiver();
+          }
+        });
+        q.appendChild(card);
+      });
+    }
+
+    function updateHUD() {
+      document.getElementById('wave-val').textContent = state.wave;
+      document.getElementById('score-val').textContent = state.score;
+      document.getElementById('best-val').textContent = state.best;
+      document.getElementById('combo-val').textContent = 'x' + state.combo;
+
+      const mph = Math.round(Math.abs(state.wind) / 6);
+      document.getElementById('wind-val').textContent = `${mph} mph`;
+      const wa = document.getElementById('wind-arrow');
+      wa.style.transform = state.wind >= 0 ? 'rotate(0deg)' : 'rotate(180deg)';
+      wa.style.opacity = mph === 0 ? '0.35' : '1';
+    }
+
+    function spawnWave(wave) {
+      state.targets = [];
+      state.barriers = [];
+      state.wind = Math.round((Math.random() * 2 - 1) * Math.min(180, 40 + wave * 18));
+
+      const count = Math.min(7, 2 + Math.floor(wave * 0.8));
+      const minX = Math.max(360, W * 0.45);
+      const maxX = W - 90;
+
+      for (let i = 0; i < count; i++) {
+        const tx = minX + ((maxX - minX) / Math.max(1, count - 1)) * i + (Math.random() * 30 - 15);
+        const ty = 130 + Math.random() * (H - 280);
+        const armored = wave >= 2 && Math.random() < 0.35;
+        const moving = wave >= 2 && Math.random() < 0.45;
+        state.targets.push({
+          x: tx,
+          y: ty,
+          baseY: ty,
+          r: 28,
+          hp: armored ? 2 : 1,
+          maxHp: armored ? 2 : 1,
+          armored,
+          moving,
+          speed: (1.5 + Math.random() * 1.5) * (Math.random() < 0.5 ? 1 : -1),
+          range: 45 + Math.random() * 55,
+          phase: Math.random() * Math.PI * 2,
+          frozen: 0,
+          burning: 0,
+          burnTick: 0
+        });
+      }
+
+      if (wave >= 2) {
+        const bCount = Math.min(3, Math.floor(wave / 2));
+        for (let b = 0; b < bCount; b++) {
+          const bx = minX - 70 + b * 140;
+          const by = 180 + Math.random() * (H - 340);
+          const isStone = wave >= 3 && b % 2 === 1;
+          state.barriers.push({
+            x: bx,
+            y: by,
+            w: 22,
+            h: 110,
+            type: isStone ? 'stone' : 'wood',
+            hp: isStone ? 3 : 2,
+            burning: 0
+          });
+        }
+      }
+
+      if (wave > 1) resetAmmoForWave();
+      updateHUD();
+    }
+
+    function addParticles(x, y, color, count = 14, speed = 180) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = 30 + Math.random() * speed;
+        state.particles.push({
+          x, y,
+          vx: Math.cos(a) * s,
+          vy: Math.sin(a) * s,
+          life: 0.4 + Math.random() * 0.4,
+          maxLife: 0.8,
+          color,
+          size: 2 + Math.random() * 3.5
+        });
+      }
+    }
+
+    function addPopup(x, y, text, color = '#fbbf24') {
+      state.popups.push({ x, y, text, color, life: 1.0 });
+    }
+
+    function fireArrow() {
+      const type = ARROW_TYPES[state.selectedIdx];
+      if (!type.infinite) {
+        if ((state.ammo[type.id] || 0) <= 0) {
+          state.selectedIdx = 0;
+          renderQuiver();
+          return;
+        }
+        state.ammo[type.id]--;
+        if (state.ammo[type.id] <= 0) {
+          state.selectedIdx = 0;
+        }
+        renderQuiver();
+      }
+
+      const speed = type.id === 'railbolt' ? 1450 : (320 + bow.power * 780);
+      const vx = Math.cos(bow.angle) * speed;
+      const vy = Math.sin(bow.angle) * speed;
+
+      state.arrows.push({
+        x: bow.x + Math.cos(bow.angle) * 24,
+        y: bow.y + Math.sin(bow.angle) * 24,
+        vx,
+        vy,
+        angle: bow.angle,
+        type: type.id,
+        color: type.color,
+        splitDone: false,
+        pierced: new Set(),
+        trail: []
+      });
+
+      if (type.id === 'volley') {
+        document.getElementById('split-hint').style.display = 'block';
+      }
+
+      playTone(type.id === 'railbolt' ? 780 : 280, 'sawtooth', 0.14, 0.14, -140);
+      vibrate(25);
+    }
+
+    function triggerVolleySplit() {
+      let didSplit = false;
+      const newArrows = [];
+      state.arrows.forEach(a => {
+        if (a.type === 'volley' && !a.splitDone) {
+          a.splitDone = true;
+          didSplit = true;
+          const baseAngle = Math.atan2(a.vy, a.vx);
+          const spd = Math.hypot(a.vx, a.vy);
+          [-0.22, -0.11, 0.11, 0.22].forEach(offset => {
+            newArrows.push({
+              x: a.x,
+              y: a.y,
+              vx: Math.cos(baseAngle + offset) * spd,
+              vy: Math.sin(baseAngle + offset) * spd,
+              angle: baseAngle + offset,
+              type: 'volley_child',
+              color: '#c084fc',
+              splitDone: true,
+              pierced: new Set(),
+              trail: []
+            });
+          });
+          addParticles(a.x, a.y, '#a855f7', 16, 140);
+          playTone(640, 'sine', 0.12, 0.15, 220);
+          vibrate(30);
+        }
+      });
+      if (didSplit) {
+        state.arrows.push(...newArrows);
+        document.getElementById('split-hint').style.display = 'none';
+      }
+    }
+
+    function damageTarget(t, dmg, arrowType, distFromCenter = 15) {
+      let mult = 1;
+      let label = '';
+
+      if (arrowType === 'standard' && distFromCenter < 9) {
+        mult = 1.5;
+        label = 'BULLSEYE! ';
+      }
+      if (t.frozen > 0) {
+        mult *= 2.5;
+        t.frozen = 0;
+        label = 'SHATTER CRIT! ';
+        addParticles(t.x, t.y, '#67e8f9', 24, 240);
+      }
+
+      if (arrowType === 'glacier') {
+        t.frozen = 4.5;
+        addParticles(t.x, t.y, '#22d3ee', 16, 150);
+      }
+      if (arrowType === 'inferno') {
+        t.burning = 3.5;
+        t.burnTick = 0.7;
+        addParticles(t.x, t.y, '#f97316', 16, 150);
+      }
+
+      t.hp -= dmg;
+      if (t.hp <= 0) {
+        const pts = Math.round((t.armored ? 200 : 100) * mult * state.combo);
+        state.score += pts;
+        state.combo++;
+        if (state.score > state.best) {
+          state.best = state.score;
+          localStorage.setItem('arcane_archer_best', state.best);
+        }
+        addParticles(t.x, t.y, '#fbbf24', 22, 220);
+        addPopup(t.x, t.y - 20, `${label}+${pts}`, '#fbbf24');
+        playTone(520 + state.combo * 40, 'triangle', 0.18, 0.18, 180);
+        vibrate(40);
+        updateHUD();
+      } else {
+        t.armored = false;
+        addParticles(t.x, t.y, '#94a3b8', 12, 130);
+        addPopup(t.x, t.y - 20, 'ARMOR BROKEN!', '#38bdf8');
+        playTone(220, 'square', 0.12, 0.15);
+        vibrate(25);
+      }
+    }
+
+    function detonateBomb(x, y) {
+      state.shake = 12;
+      addParticles(x, y, '#ef4444', 32, 280);
+      addParticles(x, y, '#f59e0b', 20, 200);
+      playTone(110, 'sawtooth', 0.35, 0.25, -70);
+      vibrate([50, 30, 50]);
+
+      const radius = 125;
+      state.targets.forEach(t => {
+        if (t.hp > 0 && Math.hypot(t.x - x, t.y - y) <= radius + t.r) {
+          damageTarget(t, 2, 'bombard', 10);
+        }
+      });
+      state.barriers.forEach(b => {
+        if (b.hp > 0 && Math.hypot((b.x + b.w / 2) - x, (b.y + b.h / 2) - y) <= radius + 40) {
+          b.hp = 0;
+          addParticles(b.x + b.w / 2, b.y + b.h / 2, '#94a3b8', 16, 180);
+        }
+      });
+    }
+
+    function update(dt) {
+      if (!state.playing) return;
+
+      if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 35);
+
+      state.targets.forEach(t => {
+        if (t.hp <= 0) return;
+        if (t.frozen > 0) {
+          t.frozen = Math.max(0, t.frozen - dt);
+        } else if (t.moving) {
+          t.phase += dt * t.speed;
+          t.y = t.baseY + Math.sin(t.phase) * t.range;
+        }
+        if (t.burning > 0) {
+          t.burning -= dt;
+          t.burnTick -= dt;
+          if (t.burnTick <= 0) {
+            t.burnTick = 0.8;
+            addParticles(t.x, t.y, '#f97316', 6, 80);
+            damageTarget(t, 1, 'burn', 20);
+          }
+        }
+      });
+
+      state.barriers.forEach(b => {
+        if (b.hp > 0 && b.burning > 0) {
+          b.burning -= dt;
+          if (Math.random() < 0.3) addParticles(b.x + b.w / 2, b.y + Math.random() * b.h, '#f97316', 1, 50);
+          if (b.burning <= 0) {
+            b.hp = 0;
+            addParticles(b.x + b.w / 2, b.y + b.h / 2, '#f97316', 16, 150);
+          }
+        }
+      });
+
+      for (let i = state.arrows.length - 1; i >= 0; i--) {
+        const a = state.arrows[i];
+        a.trail.push({ x: a.x, y: a.y });
+        if (a.trail.length > 14) a.trail.shift();
+
+        if (a.type !== 'railbolt') {
+          a.vx += state.wind * dt;
+          a.vy += GRAVITY * dt;
+        }
+
+        if (a.type === 'volley' && !a.splitDone && a.vy > 40) {
+          triggerVolleySplit();
+        }
+
+        a.x += a.vx * dt;
+        a.y += a.vy * dt;
+        a.angle = Math.atan2(a.vy, a.vx);
+
+        let removeArrow = false;
+
+        for (const b of state.barriers) {
+          if (b.hp <= 0) continue;
+          if (a.x >= b.x && a.x <= b.x + b.w && a.y >= b.y && a.y <= b.y + b.h) {
+            if (a.type === 'railbolt') {
+              b.hp = 0;
+              addParticles(b.x + b.w / 2, a.y, '#facc15', 14, 180);
+            } else if (a.type === 'bombard') {
+              detonateBomb(a.x, a.y);
+              removeArrow = true;
+              break;
+            } else if (a.type === 'inferno' && b.type === 'wood') {
+              b.burning = 1.6;
+              removeArrow = true;
+              break;
+            } else {
+              addParticles(a.x, a.y, '#cbd5e1', 8, 100);
+              playTone(150, 'square', 0.08, 0.12);
+              removeArrow = true;
+              break;
+            }
+          }
+        }
+
+        if (!removeArrow) {
+          for (const t of state.targets) {
+            if (t.hp <= 0 || a.pierced.has(t)) continue;
+            const dist = Math.hypot(a.x - t.x, a.y - t.y);
+            if (dist <= t.r + 6) {
+              if (a.type === 'bombard') {
+                detonateBomb(a.x, a.y);
+                removeArrow = true;
+                break;
+              }
+              const dmg = a.type === 'railbolt' ? 2 : 1;
+              damageTarget(t, dmg, a.type, dist);
+              if (a.type === 'railbolt') {
+                a.pierced.add(t);
+              } else {
+                removeArrow = true;
+                break;
+              }
+            }
+          }
+        }
+
+        if (!removeArrow && (a.x > W + 60 || a.x < -60 || a.y > H + 60)) {
+          removeArrow = true;
+          if (a.type !== 'volley_child') {
+            state.combo = 1;
+            updateHUD();
+          }
+        }
+
+        if (removeArrow) {
+          state.arrows.splice(i, 1);
+          if (!state.arrows.some(ar => ar.type === 'volley' && !ar.splitDone)) {
+            document.getElementById('split-hint').style.display = 'none';
+          }
+        }
+      }
+
+      state.targets = state.targets.filter(t => t.hp > 0);
+      state.barriers = state.barriers.filter(b => b.hp > 0);
+
+      if (state.targets.length === 0 && state.arrows.length === 0) {
+        state.wave++;
+        addPopup(W / 2, H / 2, `WAVE ${state.wave}!`, '#38bdf8');
+        playTone(440, 'sine', 0.15, 0.15, 300);
+        spawnWave(state.wave);
+      }
+
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 220 * dt;
+        p.life -= dt;
+        if (p.life <= 0) state.particles.splice(i, 1);
+      }
+      for (let i = state.popups.length - 1; i >= 0; i--) {
+        const pop = state.popups[i];
+        pop.y -= 35 * dt;
+        pop.life -= dt;
+        if (pop.life <= 0) state.popups.splice(i, 1);
+      }
+    }
+
+    function drawTrajectory() {
+      if (!bow.dragging || bow.power < 0.08) return;
+      const type = ARROW_TYPES[state.selectedIdx];
+      const speed = type.id === 'railbolt' ? 1450 : (320 + bow.power * 780);
+      let x = bow.x + Math.cos(bow.angle) * 24;
+      let y = bow.y + Math.sin(bow.angle) * 24;
+      let vx = Math.cos(bow.angle) * speed;
+      let vy = Math.sin(bow.angle) * speed;
+
+      ctx.save();
+      for (let i = 0; i < 28; i++) {
+        const step = 0.035;
+        if (type.id !== 'railbolt') {
+          vx += state.wind * step;
+          vy += GRAVITY * step;
+        }
+        x += vx * step;
+        y += vy * step;
+        ctx.fillStyle = type.color;
+        ctx.globalAlpha = Math.max(0.05, 0.75 - i * 0.025);
+        ctx.beginPath();
+        ctx.arc(x, y, 3.2 - i * 0.07, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function draw() {
+      ctx.save();
+      if (state.shake > 0) {
+        ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+      }
+
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#070b14');
+      sky.addColorStop(0.65, '#0f172a');
+      sky.addColorStop(1, '#1e293b');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, H - 70, W, 70);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, H - 70);
+      ctx.lineTo(W, H - 70);
+      ctx.stroke();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(bow.x - 28, bow.y + 22, 56, H - 70 - (bow.y + 22));
+
+      state.barriers.forEach(b => {
+        ctx.fillStyle = b.type === 'stone' ? '#64748b' : '#92400e';
+        ctx.strokeStyle = b.burning > 0 ? '#f97316' : '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(b.x, b.y, b.w, b.h, 6);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      state.targets.forEach(t => {
+        ctx.save();
+        ctx.translate(t.x, t.y);
+        const rings = [
+          { r: t.r, c: '#ef4444' },
+          { r: t.r * 0.68, c: '#f8fafc' },
+          { r: t.r * 0.36, c: '#f59e0b' }
+        ];
+        rings.forEach(ring => {
+          ctx.fillStyle = ring.c;
+          ctx.beginPath();
+          ctx.arc(0, 0, ring.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        if (t.armored) {
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(0, 0, t.r + 4, Math.PI * 0.65, Math.PI * 1.35);
+          ctx.stroke();
+        }
+        if (t.frozen > 0) {
+          ctx.fillStyle = 'rgba(34, 211, 238, 0.45)';
+          ctx.strokeStyle = '#67e8f9';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, t.r + 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+
+      drawTrajectory();
+
+      ctx.save();
+      ctx.translate(bow.x, bow.y);
+      ctx.rotate(bow.angle);
+      const pull = bow.dragging ? bow.power * 22 : 0;
+
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 36, -Math.PI * 0.45, Math.PI * 0.45);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(-Math.PI * 0.45) * 36, Math.sin(-Math.PI * 0.45) * 36);
+      ctx.lineTo(-pull, 0);
+      ctx.lineTo(Math.cos(Math.PI * 0.45) * 36, Math.sin(Math.PI * 0.45) * 36);
+      ctx.stroke();
+
+      const activeType = ARROW_TYPES[state.selectedIdx];
+      ctx.strokeStyle = activeType.color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-pull, 0);
+      ctx.lineTo(38 - pull, 0);
+      ctx.stroke();
+      ctx.restore();
+
+      state.arrows.forEach(a => {
+        if (a.trail.length > 1) {
+          ctx.strokeStyle = a.color;
+          ctx.lineWidth = 2.5;
+          ctx.globalAlpha = 0.4;
+          ctx.beginPath();
+          a.trail.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
+        ctx.save();
+        ctx.translate(a.x, a.y);
+        ctx.rotate(a.angle);
+        ctx.strokeStyle = a.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-18, 0);
+        ctx.lineTo(18, 0);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.moveTo(22, 0);
+        ctx.lineTo(13, -4);
+        ctx.lineTo(13, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      });
+
+      state.particles.forEach(p => {
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      state.popups.forEach(pop => {
+        ctx.fillStyle = pop.color;
+        ctx.globalAlpha = Math.max(0, pop.life);
+        ctx.font = 'bold 16px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(pop.text, pop.x, pop.y);
+      });
+      ctx.globalAlpha = 1;
+
+      ctx.restore();
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!state.playing) return;
+      if (state.arrows.some(a => a.type === 'volley' && !a.splitDone)) {
+        triggerVolleySplit();
+        return;
+      }
+      bow.dragging = true;
+      bow.dragX = e.clientX;
+      bow.dragY = e.clientY;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!bow.dragging) return;
+      const dx = bow.dragX - e.clientX;
+      const dy = bow.dragY - e.clientY;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 8) {
+        bow.angle = Math.atan2(dy, dx);
+        bow.power = Math.min(1, dist / 160);
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!bow.dragging) return;
+      bow.dragging = false;
+      if (bow.power >= 0.1) {
+        fireArrow();
+      }
+      bow.power = 0;
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        triggerVolleySplit();
+      }
+      const num = parseInt(e.key, 10);
+      if (num >= 1 && num <= ARROW_TYPES.length) {
+        const idx = num - 1;
+        const t = ARROW_TYPES[idx];
+        if (t.infinite || (state.ammo[t.id] || 0) > 0) {
+          state.selectedIdx = idx;
+          renderQuiver();
+        }
+      }
+    });
+
+    document.getElementById('sound-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? '🔊 Sound' : '🔇 Muted';
+    });
+
+    function startNewGame() {
+      state.wave = 1;
+      state.score = 0;
+      state.combo = 1;
+      state.selectedIdx = 0;
+      state.arrows = [];
+      state.particles = [];
+      state.popups = [];
+      state.playing = true;
+      initAmmo();
+      renderQuiver();
+      spawnWave(1);
+      document.getElementById('overlay').classList.add('hidden');
+    }
+
+    document.getElementById('start-btn').addEventListener('click', startNewGame);
+    document.getElementById('restart-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      startNewGame();
+    });
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    updateHUD();
+    renderQuiver();
+    requestAnimationFrame(loop);
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    async function enableNativeAppMode() {
+      try {
+        const el = document.documentElement;
+        if (!document.fullscreenElement && el.requestFullscreen) {
+          await el.requestFullscreen();
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock('landscape').catch(() => {});
+        }
+        if ('wakeLock' in navigator) {
+          await navigator.wakeLock.request('screen').catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('pointerdown', enableNativeAppMode, { once: true });
+    window.addEventListener('contextmenu', (e) => e.preventDefault());
+  </script>
+</body>
+</html>

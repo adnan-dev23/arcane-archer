@@ -1,0 +1,18 @@
+{
+  "name": "Arcane Archer",
+  "short_name": "ArcaneArcher",
+  "description": "Tactical elemental archery game with realistic physics, wind, and 6 arrow types.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
