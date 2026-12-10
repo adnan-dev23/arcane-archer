@@ -224,18 +224,50 @@
       line-height: 1.5;
       margin-bottom: 16px;
     }
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
     .btn-primary {
       background: linear-gradient(135deg, #0284c7, #2563eb);
       color: white;
       border: none;
-      padding: 11px 26px;
+      padding: 12px 28px;
       border-radius: 12px;
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
+      width: 100%;
+      max-width: 260px;
       box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
     }
     .btn-primary:active { transform: scale(0.97); }
+    .btn-download {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: white;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      max-width: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+    }
+    .btn-download:active { transform: scale(0.97); }
+    #install-msg {
+      font-size: 12px;
+      color: #34d399;
+      margin-top: 8px;
+      min-height: 16px;
+    }
     #split-hint {
       position: fixed;
       top: 52px;
@@ -295,7 +327,11 @@
         Touch &amp; drag backward anywhere on screen to aim &amp; set power, then release to shoot.<br/>
         Hit moving targets: <b>Wajid</b>, <b>Rafique</b> &amp; <b>Adnan</b>!
       </p>
-      <button class="btn-primary" id="start-btn">START GAME</button>
+      <div class="modal-actions">
+        <button class="btn-primary" id="start-btn">▶ START GAME</button>
+        <button class="btn-download" id="download-btn">📥 DOWNLOAD APP</button>
+      </div>
+      <div id="install-msg"></div>
     </div>
   </div>
 
@@ -329,6 +365,47 @@
     }
     updateBowLayout();
     window.addEventListener('resize', updateBowLayout);
+
+    // PWA Install / Download Handler
+    let deferredPrompt = null;
+    const downloadBtn = document.getElementById('download-btn');
+    const installMsg = document.getElementById('install-msg');
+
+    // Hide download button if already running inside installed standalone app
+    if (window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+      downloadBtn.style.display = 'none';
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      downloadBtn.style.display = 'flex';
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      downloadBtn.style.display = 'none';
+      installMsg.textContent = '✅ App installed on your phone!';
+    });
+
+    downloadBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installMsg.textContent = '✅ Installing Arcane Archer...';
+          downloadBtn.style.display = 'none';
+        }
+        deferredPrompt = null;
+      } else {
+        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (isIOS) {
+          installMsg.textContent = 'iPhone: Tap Share button (↑) below and choose "Add to Home Screen".';
+        } else {
+          installMsg.textContent = 'Tap browser 3-dots menu (⋮) and select "Install app" or "Add to Home screen".';
+        }
+      }
+    });
 
     // Audio Synthesizer
     let soundEnabled = true;
