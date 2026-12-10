@@ -38,69 +38,70 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     }
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       flex-wrap: wrap;
     }
     .stat-group {
       display: flex;
-      gap: 10px;
+      gap: 6px;
       align-items: center;
+      flex-wrap: wrap;
     }
     .pill {
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.82);
       border: 1px solid rgba(148, 163, 184, 0.25);
       backdrop-filter: blur(8px);
-      padding: 6px 14px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.35);
     }
     .pill span.val {
       color: #38bdf8;
       font-variant-numeric: tabular-nums;
-      font-size: 15px;
+      font-size: 13px;
     }
     .pill.gold span.val { color: #fbbf24; }
     .pill.combo span.val { color: #f472b6; }
     .wind-pill {
-      background: rgba(15, 23, 42, 0.82);
+      background: rgba(15, 23, 42, 0.85);
       border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 6px 14px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
     #wind-arrow {
       display: inline-block;
-      font-size: 16px;
+      font-size: 14px;
       color: #38bdf8;
       transition: transform 0.3s ease;
     }
     .controls-right {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       pointer-events: auto;
     }
     .icon-btn {
       background: rgba(15, 23, 42, 0.85);
       border: 1px solid rgba(148, 163, 184, 0.3);
       color: #f8fafc;
-      padding: 6px 12px;
-      border-radius: 10px;
-      font-size: 13px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -109,29 +110,32 @@
     .quiver {
       display: flex;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       pointer-events: auto;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 2px;
     }
     .arrow-card {
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       border: 2px solid rgba(148, 163, 184, 0.25);
-      border-radius: 12px;
-      padding: 6px 10px;
-      min-width: 82px;
+      border-radius: 10px;
+      padding: 4px 8px;
+      min-width: 64px;
       cursor: pointer;
       transition: all 0.15s ease;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      gap: 1px;
       position: relative;
+      flex-shrink: 0;
     }
     .arrow-card.active {
       border-color: var(--accent, #38bdf8);
-      background: rgba(30, 41, 59, 0.95);
-      transform: translateY(-4px);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+      background: rgba(30, 41, 59, 0.96);
+      transform: translateY(-3px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
     }
     .arrow-card.empty {
       opacity: 0.4;
@@ -139,25 +143,38 @@
     }
     .arrow-key {
       position: absolute;
-      top: 4px;
-      left: 6px;
-      font-size: 10px;
+      top: 3px;
+      left: 5px;
+      font-size: 9px;
       color: #94a3b8;
       font-weight: 700;
     }
-    .arrow-icon { font-size: 18px; }
-    .arrow-name { font-size: 11px; font-weight: 700; letter-spacing: 0.3px; }
-    .arrow-ammo { font-size: 11px; color: #cbd5e1; font-weight: 600; }
+    .arrow-icon { font-size: 15px; }
+    .arrow-name { font-size: 10px; font-weight: 700; letter-spacing: 0.2px; }
+    .arrow-ammo { font-size: 10px; color: #cbd5e1; font-weight: 600; }
 
     .dev-credit {
       position: fixed;
-      bottom: max(6px, env(safe-area-inset-bottom));
+      top: max(42px, calc(env(safe-area-inset-top) + 36px));
       right: max(12px, env(safe-area-inset-right));
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
-      color: rgba(148, 163, 184, 0.7);
+      color: rgba(148, 163, 184, 0.65);
       letter-spacing: 0.4px;
       pointer-events: none;
+    }
+
+    @media (min-width: 768px) {
+      .pill { padding: 6px 14px; font-size: 13px; }
+      .pill span.val { font-size: 15px; }
+      .arrow-card { min-width: 82px; padding: 6px 10px; border-radius: 12px; }
+      .arrow-icon { font-size: 18px; }
+      .arrow-name, .arrow-ammo { font-size: 11px; }
+      .dev-credit {
+        top: auto;
+        bottom: max(8px, env(safe-area-inset-bottom));
+        font-size: 11px;
+      }
     }
 
     #overlay {
@@ -169,21 +186,21 @@
       align-items: center;
       justify-content: center;
       z-index: 20;
-      padding: 20px;
+      padding: 16px;
     }
     #overlay.hidden { display: none; }
     .modal {
       background: linear-gradient(145deg, #1e293b, #0f172a);
       border: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 20px;
-      padding: 28px 34px;
-      max-width: 480px;
+      padding: 22px 26px;
+      max-width: 460px;
       width: 100%;
       text-align: center;
       box-shadow: 0 25px 50px rgba(0,0,0,0.65);
     }
     .modal h1 {
-      font-size: 32px;
+      font-size: 28px;
       background: linear-gradient(90deg, #38bdf8, #f59e0b);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -198,22 +215,22 @@
       border: 1px solid rgba(56, 189, 248, 0.3);
       padding: 3px 12px;
       border-radius: 999px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       letter-spacing: 0.5px;
     }
     .modal p {
       color: #cbd5e1;
-      font-size: 14px;
+      font-size: 13px;
       line-height: 1.5;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .btn-primary {
       background: linear-gradient(135deg, #0284c7, #2563eb);
       color: white;
       border: none;
-      padding: 12px 28px;
+      padding: 11px 26px;
       border-radius: 12px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
@@ -221,16 +238,17 @@
     .btn-primary:active { transform: scale(0.97); }
     #split-hint {
       position: fixed;
-      top: 64px;
+      top: 52px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(168, 85, 247, 0.9);
+      background: rgba(168, 85, 247, 0.92);
       color: #fff;
-      padding: 6px 16px;
+      padding: 5px 14px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       display: none;
+      white-space: nowrap;
       animation: pulse 0.8s infinite alternate;
     }
     @keyframes pulse {
@@ -258,12 +276,12 @@
       </div>
 
       <div class="controls-right">
-        <button class="icon-btn" id="sound-btn">🔊 Sound</button>
-        <button class="icon-btn" id="restart-btn">↻ Restart</button>
+        <button class="icon-btn" id="sound-btn">🔊</button>
+        <button class="icon-btn" id="restart-btn">↻</button>
       </div>
     </div>
 
-    <div id="split-hint">TAP SCREEN OR PRESS [SPACE] TO SPLIT VOLLEY!</div>
+    <div id="split-hint">TAP SCREEN TO SPLIT VOLLEY!</div>
 
     <div class="quiver" id="quiver"></div>
     <div class="dev-credit">Created by Adnan</div>
@@ -274,8 +292,8 @@
       <h1 id="modal-title">ARCANE ARCHER</h1>
       <div class="author-tag">Created by Adnan</div>
       <p id="modal-desc">
-        Drag backward from the bow to aim &amp; set power, then release to fire.<br/>
-        Use <b>6 tactical arrow types</b> to shatter ice, burn wood, blast armor, and pierce lines!
+        Touch &amp; drag backward anywhere on screen to aim &amp; set power, then release to shoot.<br/>
+        Hit moving targets: <b>Wajid</b>, <b>Rafique</b> &amp; <b>Adnan</b>!
       </p>
       <button class="btn-primary" id="start-btn">START GAME</button>
     </div>
@@ -287,11 +305,30 @@
 
     let W = canvas.width = window.innerWidth;
     let H = canvas.height = window.innerHeight;
-    window.addEventListener('resize', () => {
+
+    function getGroundY() {
+      return W < 768 ? H - 82 : H - 75;
+    }
+
+    const bow = {
+      x: 85,
+      y: 200,
+      dragging: false,
+      dragX: 0,
+      dragY: 0,
+      angle: -0.35,
+      power: 0
+    };
+
+    function updateBowLayout() {
       W = canvas.width = window.innerWidth;
       H = canvas.height = window.innerHeight;
-      bow.y = H - 130;
-    });
+      const isMobile = W < 768;
+      bow.x = isMobile ? Math.max(72, Math.min(110, W * 0.14)) : 115;
+      bow.y = getGroundY() - (isMobile ? 54 : 62);
+    }
+    updateBowLayout();
+    window.addEventListener('resize', updateBowLayout);
 
     // Audio Synthesizer
     let soundEnabled = true;
@@ -319,13 +356,15 @@
       if (navigator.vibrate) navigator.vibrate(ms);
     }
 
+    const TARGET_NAMES = ['Wajid', 'Rafique', 'Adnan'];
+
     const ARROW_TYPES = [
-      { id: 'standard', name: 'Standard', icon: '🏹', color: '#38bdf8', infinite: true, desc: '+50% Bullseye bonus' },
-      { id: 'inferno',  name: 'Inferno',  icon: '🔥', color: '#f97316', count: 5, desc: 'Burns wood & DOT' },
-      { id: 'glacier',  name: 'Glacier',  icon: '❄️', color: '#22d3ee', count: 5, desc: 'Freezes (2.5x shatter)' },
-      { id: 'volley',   name: 'Volley',   icon: '🔱', color: '#a855f7', count: 4, desc: 'Splits into 5 arrows' },
-      { id: 'bombard',  name: 'Bombard',  icon: '💣', color: '#ef4444', count: 3, desc: 'Explosive area blast' },
-      { id: 'railbolt', name: 'Railbolt', icon: '⚡', color: '#facc15', count: 2, desc: 'Zero gravity & pierces' }
+      { id: 'standard', name: 'Standard', icon: '🏹', color: '#38bdf8', infinite: true },
+      { id: 'inferno',  name: 'Inferno',  icon: '🔥', color: '#f97316', count: 5 },
+      { id: 'glacier',  name: 'Glacier',  icon: '❄️', color: '#22d3ee', count: 5 },
+      { id: 'volley',   name: 'Volley',   icon: '🔱', color: '#a855f7', count: 4 },
+      { id: 'bombard',  name: 'Bombard',  icon: '💣', color: '#ef4444', count: 3 },
+      { id: 'railbolt', name: 'Railbolt', icon: '⚡', color: '#facc15', count: 2 }
     ];
 
     let state = {
@@ -343,16 +382,6 @@
       particles: [],
       popups: [],
       shake: 0
-    };
-
-    const bow = {
-      x: 110,
-      y: H - 130,
-      dragging: false,
-      dragX: 0,
-      dragY: 0,
-      angle: -0.35,
-      power: 0
     };
 
     const GRAVITY = 520;
@@ -415,28 +444,35 @@
     function spawnWave(wave) {
       state.targets = [];
       state.barriers = [];
-      state.wind = Math.round((Math.random() * 2 - 1) * Math.min(180, 40 + wave * 18));
+      const isMobile = W < 768;
+      state.wind = Math.round((Math.random() * 2 - 1) * Math.min(isMobile ? 130 : 180, 35 + wave * 16));
 
-      const count = Math.min(7, 2 + Math.floor(wave * 0.8));
-      const minX = Math.max(360, W * 0.45);
-      const maxX = W - 90;
+      const count = Math.min(isMobile ? 5 : 7, 3 + Math.floor((wave - 1) * 0.8));
+      const minX = Math.max(bow.x + 150, W * 0.46);
+      const maxX = Math.max(minX + 60, W - (isMobile ? 48 : 85));
+      const minY = isMobile ? 75 : 120;
+      const maxY = getGroundY() - (isMobile ? 55 : 70);
 
       for (let i = 0; i < count; i++) {
-        const tx = minX + ((maxX - minX) / Math.max(1, count - 1)) * i + (Math.random() * 30 - 15);
-        const ty = 130 + Math.random() * (H - 280);
+        const tx = count === 1
+          ? (minX + maxX) / 2
+          : minX + ((maxX - minX) / (count - 1)) * i + (Math.random() * 18 - 9);
+        const ty = minY + Math.random() * Math.max(40, maxY - minY);
         const armored = wave >= 2 && Math.random() < 0.35;
-        const moving = wave >= 2 && Math.random() < 0.45;
+        const moving = wave === 1 ? (i % 2 === 1) : (Math.random() < 0.65);
+        const targetLabel = TARGET_NAMES[i % TARGET_NAMES.length];
         state.targets.push({
           x: tx,
           y: ty,
           baseY: ty,
-          r: 28,
+          r: isMobile ? 22 : 28,
+          label: targetLabel,
           hp: armored ? 2 : 1,
           maxHp: armored ? 2 : 1,
           armored,
           moving,
-          speed: (1.5 + Math.random() * 1.5) * (Math.random() < 0.5 ? 1 : -1),
-          range: 45 + Math.random() * 55,
+          speed: (1.5 + Math.random() * 1.4) * (Math.random() < 0.5 ? 1 : -1),
+          range: isMobile ? (25 + Math.random() * 35) : (45 + Math.random() * 55),
           phase: Math.random() * Math.PI * 2,
           frozen: 0,
           burning: 0,
@@ -445,16 +481,16 @@
       }
 
       if (wave >= 2) {
-        const bCount = Math.min(3, Math.floor(wave / 2));
+        const bCount = Math.min(isMobile ? 2 : 3, Math.floor(wave / 2));
         for (let b = 0; b < bCount; b++) {
-          const bx = minX - 70 + b * 140;
-          const by = 180 + Math.random() * (H - 340);
+          const bx = minX - (isMobile ? 45 : 70) + b * (isMobile ? 95 : 140);
+          const by = minY + 20 + Math.random() * Math.max(30, maxY - minY - 60);
           const isStone = wave >= 3 && b % 2 === 1;
           state.barriers.push({
             x: bx,
             y: by,
-            w: 22,
-            h: 110,
+            w: isMobile ? 16 : 22,
+            h: isMobile ? 78 : 110,
             type: isStone ? 'stone' : 'wood',
             hp: isStone ? 3 : 2,
             burning: 0
@@ -486,6 +522,11 @@
       state.popups.push({ x, y, text, color, life: 1.0 });
     }
 
+    function getShotSpeed(power) {
+      const scale = W < 768 ? 0.82 : 1.0;
+      return (300 + power * 760) * scale;
+    }
+
     function fireArrow() {
       const type = ARROW_TYPES[state.selectedIdx];
       if (!type.infinite) {
@@ -501,7 +542,7 @@
         renderQuiver();
       }
 
-      const speed = type.id === 'railbolt' ? 1450 : (320 + bow.power * 780);
+      const speed = type.id === 'railbolt' ? (W < 768 ? 1200 : 1450) : getShotSpeed(bow.power);
       const vx = Math.cos(bow.angle) * speed;
       const vy = Math.sin(bow.angle) * speed;
 
@@ -564,7 +605,7 @@
       let mult = 1;
       let label = '';
 
-      if (arrowType === 'standard' && distFromCenter < 9) {
+      if (arrowType === 'standard' && distFromCenter < t.r * 0.36) {
         mult = 1.5;
         label = 'BULLSEYE! ';
       }
@@ -595,14 +636,14 @@
           localStorage.setItem('arcane_archer_best', state.best);
         }
         addParticles(t.x, t.y, '#fbbf24', 22, 220);
-        addPopup(t.x, t.y - 20, `${label}+${pts}`, '#fbbf24');
+        addPopup(t.x, t.y - 24, `${label}${t.label.toUpperCase()} +${pts}`, '#fbbf24');
         playTone(520 + state.combo * 40, 'triangle', 0.18, 0.18, 180);
         vibrate(40);
         updateHUD();
       } else {
         t.armored = false;
         addParticles(t.x, t.y, '#94a3b8', 12, 130);
-        addPopup(t.x, t.y - 20, 'ARMOR BROKEN!', '#38bdf8');
+        addPopup(t.x, t.y - 24, `${t.label}: ARMOR BROKEN!`, '#38bdf8');
         playTone(220, 'square', 0.12, 0.15);
         vibrate(25);
       }
@@ -615,7 +656,7 @@
       playTone(110, 'sawtooth', 0.35, 0.25, -70);
       vibrate([50, 30, 50]);
 
-      const radius = 125;
+      const radius = W < 768 ? 105 : 125;
       state.targets.forEach(t => {
         if (t.hp > 0 && Math.hypot(t.x - x, t.y - y) <= radius + t.r) {
           damageTarget(t, 2, 'bombard', 10);
@@ -634,13 +675,15 @@
 
       if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 35);
 
+      const groundY = getGroundY();
+
       state.targets.forEach(t => {
         if (t.hp <= 0) return;
         if (t.frozen > 0) {
           t.frozen = Math.max(0, t.frozen - dt);
         } else if (t.moving) {
           t.phase += dt * t.speed;
-          t.y = t.baseY + Math.sin(t.phase) * t.range;
+          t.y = Math.min(groundY - t.r - 8, Math.max(72, t.baseY + Math.sin(t.phase) * t.range));
         }
         if (t.burning > 0) {
           t.burning -= dt;
@@ -729,7 +772,7 @@
           }
         }
 
-        if (!removeArrow && (a.x > W + 60 || a.x < -60 || a.y > H + 60)) {
+        if (!removeArrow && (a.x > W + 60 || a.x < -60 || a.y > groundY + 15)) {
           removeArrow = true;
           if (a.type !== 'volley_child') {
             state.combo = 1;
@@ -774,7 +817,7 @@
     function drawTrajectory() {
       if (!bow.dragging || bow.power < 0.08) return;
       const type = ARROW_TYPES[state.selectedIdx];
-      const speed = type.id === 'railbolt' ? 1450 : (320 + bow.power * 780);
+      const speed = type.id === 'railbolt' ? (W < 768 ? 1200 : 1450) : getShotSpeed(bow.power);
       let x = bow.x + Math.cos(bow.angle) * 24;
       let y = bow.y + Math.sin(bow.angle) * 24;
       let vx = Math.cos(bow.angle) * speed;
@@ -790,7 +833,7 @@
         x += vx * step;
         y += vy * step;
         ctx.fillStyle = type.color;
-        ctx.globalAlpha = Math.max(0.05, 0.75 - i * 0.025);
+        ctx.globalAlpha = Math.max(0.05, 0.78 - i * 0.025);
         ctx.beginPath();
         ctx.arc(x, y, 3.2 - i * 0.07, 0, Math.PI * 2);
         ctx.fill();
@@ -804,6 +847,8 @@
         ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
       }
 
+      const groundY = getGroundY();
+
       const sky = ctx.createLinearGradient(0, 0, 0, H);
       sky.addColorStop(0, '#070b14');
       sky.addColorStop(0.65, '#0f172a');
@@ -811,17 +856,28 @@
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, W, H);
 
+      // Ground
       ctx.fillStyle = '#090d16';
-      ctx.fillRect(0, H - 70, W, 70);
+      ctx.fillRect(0, groundY, W, H - groundY);
       ctx.strokeStyle = '#334155';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(0, H - 70);
-      ctx.lineTo(W, H - 70);
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(W, groundY);
       ctx.stroke();
 
+      // Pedestal cleanly connecting bow to ground
       ctx.fillStyle = '#1e293b';
-      ctx.fillRect(bow.x - 28, bow.y + 22, 56, H - 70 - (bow.y + 22));
+      ctx.fillRect(bow.x - 24, bow.y + 22, 48, groundY - (bow.y + 22));
+
+      // Touch drag ring indicator on mobile
+      if (bow.dragging) {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(bow.dragX, bow.dragY, 44, 0, Math.PI * 2);
+        ctx.stroke();
+      }
 
       state.barriers.forEach(b => {
         ctx.fillStyle = b.type === 'stone' ? '#64748b' : '#92400e';
@@ -864,28 +920,52 @@
           ctx.fill();
           ctx.stroke();
         }
+
+        // Name badge above target (Wajid, Rafique, Adnan)
+        if (t.label) {
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          const textW = ctx.measureText(t.label).width;
+          const badgeW = textW + 12;
+          const badgeH = 18;
+          const badgeY = -t.r - 24;
+
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+          ctx.strokeStyle = t.moving ? '#38bdf8' : 'rgba(148, 163, 184, 0.5)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(-badgeW / 2, badgeY, badgeW, badgeH, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(t.label, 0, badgeY + badgeH / 2 + 0.5);
+        }
+
         ctx.restore();
       });
 
       drawTrajectory();
 
+      // Bow
       ctx.save();
       ctx.translate(bow.x, bow.y);
       ctx.rotate(bow.angle);
-      const pull = bow.dragging ? bow.power * 22 : 0;
+      const pull = bow.dragging ? bow.power * 20 : 0;
 
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 5;
       ctx.beginPath();
-      ctx.arc(0, 0, 36, -Math.PI * 0.45, Math.PI * 0.45);
+      ctx.arc(0, 0, 34, -Math.PI * 0.45, Math.PI * 0.45);
       ctx.stroke();
 
       ctx.strokeStyle = '#e2e8f0';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(Math.cos(-Math.PI * 0.45) * 36, Math.sin(-Math.PI * 0.45) * 36);
+      ctx.moveTo(Math.cos(-Math.PI * 0.45) * 34, Math.sin(-Math.PI * 0.45) * 34);
       ctx.lineTo(-pull, 0);
-      ctx.lineTo(Math.cos(Math.PI * 0.45) * 36, Math.sin(Math.PI * 0.45) * 36);
+      ctx.lineTo(Math.cos(Math.PI * 0.45) * 34, Math.sin(Math.PI * 0.45) * 34);
       ctx.stroke();
 
       const activeType = ARROW_TYPES[state.selectedIdx];
@@ -893,7 +973,7 @@
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(-pull, 0);
-      ctx.lineTo(38 - pull, 0);
+      ctx.lineTo(36 - pull, 0);
       ctx.stroke();
       ctx.restore();
 
@@ -943,7 +1023,7 @@
       state.popups.forEach(pop => {
         ctx.fillStyle = pop.color;
         ctx.globalAlpha = Math.max(0, pop.life);
-        ctx.font = 'bold 16px system-ui, sans-serif';
+        ctx.font = 'bold 15px system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(pop.text, pop.x, pop.y);
       });
@@ -968,9 +1048,13 @@
       const dx = bow.dragX - e.clientX;
       const dy = bow.dragY - e.clientY;
       const dist = Math.hypot(dx, dy);
+      const maxDrag = W < 768 ? 115 : 160;
       if (dist > 8) {
-        bow.angle = Math.atan2(dy, dx);
-        bow.power = Math.min(1, dist / 160);
+        let ang = Math.atan2(dy, dx);
+        if (ang > Math.PI / 2) ang = -Math.PI * 0.45;
+        if (ang < -Math.PI / 2) ang = -Math.PI * 0.45;
+        bow.angle = Math.max(-1.42, Math.min(0.75, ang));
+        bow.power = Math.min(1, dist / maxDrag);
       }
     });
 
@@ -1001,10 +1085,11 @@
     document.getElementById('sound-btn').addEventListener('click', (e) => {
       e.stopPropagation();
       soundEnabled = !soundEnabled;
-      e.target.textContent = soundEnabled ? '🔊 Sound' : '🔇 Muted';
+      e.target.textContent = soundEnabled ? '🔊' : '🔇';
     });
 
     function startNewGame() {
+      updateBowLayout();
       state.wave = 1;
       state.score = 0;
       state.combo = 1;
